@@ -3,14 +3,39 @@
 # QEMU user-mode emulation. Usage and design notes: see README.md.
 schemaVersion: "3"
 kind: mixin
-version: "1.0.0"
+version: "1.1.0"
 displayName: Docker amd64 Emulation
 description: Enables running --platform linux/amd64 Docker containers on an arm64 sandbox via QEMU user-mode emulation and binfmt_misc
 sourceUrl: https://github.com/nakahararuu/sbx-kits/tree/main/docker-amd64
 
 capabilities:
+  - type: com.docker.sandbox/network-policy@1
+    config:
+      install:
+        allow:
+          # apt-get install mount (only when the base lacks it). `apt-get update`
+          # refreshes every configured source: the DHI (Debian) base of
+          # sbx-kit-claude 2.1.273+ uses deb.debian.org and dhi.io; the older
+          # Ubuntu base serves amd64 from archive/security and arm64 from ports.
+          # The *-docker templates pre-add Docker's repo.
+          - deb.debian.org
+          - dhi.io
+          - archive.ubuntu.com
+          - security.ubuntu.com
+          - ports.ubuntu.com
+          - download.docker.com
+
   - type: com.docker.sandbox/lifecycle@1
     config:
+      install:
+        # The DHI (Debian) base of sbx-kit-claude ships without mount(8), which
+        # the startup hook needs to mount binfmt_misc. apt packages can't be
+        # carried in a mixin overlay, so install it here.
+        - command: |
+            command -v mount >/dev/null || (apt-get update -qq && apt-get install -y -qq mount)
+          user: "0"
+          env: [HTTP_PROXY, HTTPS_PROXY, NO_PROXY]
+          description: Ensure mount(8) is available (missing from the DHI Debian base)
       startup:
         - command:
             - bash
@@ -21,7 +46,9 @@ capabilities:
                 aarch64|arm64) ;;
                 *) echo "docker-amd64: host is already amd64, nothing to do"; exit 0 ;;
               esac
-              if ! mountpoint -q /proc/sys/fs/binfmt_misc; then
+              # `register` exists only once binfmt_misc is mounted; checking it
+              # avoids depending on mountpoint(1), which minimal bases may lack.
+              if [ ! -e /proc/sys/fs/binfmt_misc/register ]; then
                 mount binfmt_misc -t binfmt_misc /proc/sys/fs/binfmt_misc
               fi
               if [ ! -e /proc/sys/fs/binfmt_misc/qemu-x86_64 ]; then

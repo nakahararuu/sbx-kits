@@ -23,7 +23,11 @@ What this kit does, and why:
   once-only `install` commands. `tonistiigi/binfmt --install` is itself idempotent
   (prints "already registered" and exits 0 if re-run), and this kit additionally
   skips invoking it at all when `qemu-x86_64` is already registered.
-- There is no install hook. Install hooks run before the sandbox's
+- The only install hook ensures `mount(8)` exists (`apt-get install mount` when
+  missing — the DHI Debian base of sbx-kit-claude 2.1.273+ ships without it).
+  The startup command checks for `/proc/sys/fs/binfmt_misc/register` rather than
+  using `mountpoint(1)`.
+- `tonistiigi/binfmt` is not run from an install hook: install hooks run before the sandbox's
   Docker socket is mounted (it executes inside a throwaway provisioning container,
   not the live sandbox), so `docker pull`/`docker run` fail there with `dial unix
   /var/run/docker.sock: connect: no such file or directory`. `docker run` auto-pulls
