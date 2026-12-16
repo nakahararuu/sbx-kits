@@ -124,7 +124,7 @@ v3 の mixin はイメージ（overlay）を持てる。ダウンロードして
 - `claude plugin install` のように、ベースが書くファイルへマージするもの
 - 作成時にしか分からない値を使うもの
 
-Docker デーモンが必要な処理は install hook では動かない（install 中は socket がマウントされていない）ので、startup hook に置く（参考: `langfuse-claude`、docker/sbx-kits-contrib の `qemu`）。
+Docker デーモンが必要な処理は install hook では動かない（install 中は socket がマウントされていない）ので、startup hook に置く（参考: `langfuse-claude`）。
 
 ### 6. overlay はホームを避け、置くなら所有者に注意する
 

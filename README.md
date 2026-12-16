@@ -17,8 +17,6 @@ kit の仕様については [kit-spec v3](https://github.com/docker/sandbox-kit
 | [`sample-network-policy`](./sample-network-policy) | ネットワークポリシー（allow/deny）のみを設定するサンプル |
 | [`sample-ruff-lint`](./sample-ruff-lint) | チーム共通設定付きで Ruff（Python linter）を導入するサンプル |
 
-arm64 サンドボックスで `--platform linux/amd64` などのコンテナを動かしたい場合は、docker/sbx-kits-contrib の [`qemu`](https://github.com/docker/sbx-kits-contrib/tree/v3/qemu) kit（`docker.io/sbx/qemu:latest`）を使ってください。
-
 各 kit の詳細（前提条件やトラブルシューティングなど）は、それぞれのディレクトリの `README.md` および `<kit>-context.md`（agent-context）を参照してください。
 
 ## 使い方
